@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,18 +13,27 @@ import {
   stripExtendedFields,
 } from '../src/ipc-client.mjs';
 
+const socketFilesToUnlink = [];
 function makeTestPipePath(label) {
-  const id = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const id = `${process.pid}-${Math.random().toString(36).slice(2, 7)}`;
   if (process.platform === 'win32') {
     return `\\\\.\\pipe\\discord-rpc-test-${label}-${id}`;
   }
-  return path.join(os.tmpdir(), `discord-rpc-test-${label}-${id}.sock`);
+  const baseDir = os.tmpdir().length <= 40 ? os.tmpdir() : '/tmp';
+  const sockPath = path.join(baseDir, `drpc-${label}-${id}.sock`);
+  socketFilesToUnlink.push(sockPath);
+  return sockPath;
 }
 
 const serversToClose = [];
 after(async () => {
   for (const srv of serversToClose) {
     await new Promise((r) => srv.close(() => r()));
+  }
+  for (const sockPath of socketFilesToUnlink) {
+    try {
+      fs.unlinkSync(sockPath);
+    } catch {}
   }
 });
 
@@ -92,15 +102,14 @@ describe('Discord IPC client & framing', () => {
         buf = remainder;
         for (const frame of frames) {
           if (frame.opcode === IPC_OPCODES.HANDSHAKE) {
-            sock.write(
-              encodeFrame(IPC_OPCODES.FRAME, {
-                cmd: 'DISPATCH',
-                evt: 'READY',
-                data: { user: { id: '42', username: 'joshua' } },
-              }),
-            );
-            // Send a PING immediately to test PONG response
-            sock.write(encodeFrame(IPC_OPCODES.PING, { nonce: 'ping1' }));
+            // Coalesce READY + PING in a single chunk to exercise trailing handshake frame handling
+            const readyFrame = encodeFrame(IPC_OPCODES.FRAME, {
+              cmd: 'DISPATCH',
+              evt: 'READY',
+              data: { user: { id: '42', username: 'joshua' } },
+            });
+            const pingFrame = encodeFrame(IPC_OPCODES.PING, { nonce: 'ping1' });
+            sock.write(Buffer.concat([readyFrame, pingFrame]));
           } else if (frame.opcode === IPC_OPCODES.PONG) {
             pongsReceived += 1;
           } else if (frame.opcode === IPC_OPCODES.FRAME) {

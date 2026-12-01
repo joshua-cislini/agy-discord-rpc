@@ -257,7 +257,8 @@ export class DiscordIpcClient extends EventEmitter {
         try {
           const decoded = decodeFrames(rx);
           rx = decoded.remainder;
-          for (const frame of decoded.frames) {
+          for (let i = 0; i < decoded.frames.length; i++) {
+            const frame = decoded.frames[i];
             if (frame.opcode === IPC_OPCODES.CLOSE) {
               const msg = frame.payload?.message || 'Discord rejected handshake (check Client ID)';
               onError(new Error(msg));
@@ -273,7 +274,8 @@ export class DiscordIpcClient extends EventEmitter {
                 settled = true;
                 clearTimeout(timer);
                 cleanupListeners();
-                this.#attachLiveSocket(sock, rx);
+                const trailingFrames = decoded.frames.slice(i + 1);
+                this.#attachLiveSocket(sock, rx, trailingFrames);
                 resolve(frame.payload.data?.user || null);
                 return;
               }
@@ -291,7 +293,7 @@ export class DiscordIpcClient extends EventEmitter {
     });
   }
 
-  #attachLiveSocket(sock, initialRemainder) {
+  #attachLiveSocket(sock, initialRemainder, trailingFrames = []) {
     this.socket = sock;
     this.rxBuffer = initialRemainder || Buffer.alloc(0);
 
@@ -319,6 +321,10 @@ export class DiscordIpcClient extends EventEmitter {
         this.emit('disconnected', { reason: 'socket_closed' });
       }
     });
+
+    for (const frame of trailingFrames) {
+      this.#handleLiveFrame(frame);
+    }
   }
 
   #handleLiveFrame(frame) {

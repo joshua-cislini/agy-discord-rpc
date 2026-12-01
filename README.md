@@ -189,7 +189,7 @@ agy plugin validate --strict .
 # Run all test suites
 npm test
 # or directly:
-node --test test/*.test.mjs
+node --test
 ```
 
 ---
