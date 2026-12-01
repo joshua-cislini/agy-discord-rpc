@@ -12,6 +12,8 @@
     "url": "https://github.com/joshua-cislini/agy-discord-rpc.git"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "check-update": "node scripts/update.mjs --check",
+    "update": "node scripts/update.mjs"
   }
 }

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLACEHOLDERS, PRESETS } from '../src/constants.mjs';
 import { DiscordRpcService } from '../src/service.mjs';
+import { checkForUpdate, installLatestUpdate } from '../src/updater.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -156,6 +157,26 @@ const TOOL_DEFINITIONS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'discord_rpc_update',
+    description:
+      'Check GitHub Releases for a newer version of the discord-rpc plugin (action: "check") or download and install the latest release safely (action: "install") while preserving user config and Windows hook customizations.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['check', 'install'],
+          description: 'Whether to only check for updates ("check", default) or install the latest release ("install").',
+        },
+        force: {
+          type: 'boolean',
+          description: 'Reinstall even if already on the latest version (or override dirty git check).',
+        },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function formatToolResult(structuredContent, summaryText) {
@@ -235,6 +256,40 @@ async function handleToolCall(service, name, args = {}) {
     case 'discord_rpc_control': {
       const status = await service.control(args || {});
       return formatToolResult(status, summarizeStatus(status));
+    }
+    case 'discord_rpc_update': {
+      const action = args?.action === 'install' ? 'install' : 'check';
+      if (action === 'install') {
+        const result = await installLatestUpdate({
+          pluginRoot: PLUGIN_ROOT,
+          force: Boolean(args?.force),
+        });
+        if (!result.updated) {
+          const reasonMsg = result.reason === 'dirty_git_worktree'
+            ? result.error
+            : `Already up to date (v${result.currentVersion}). Release: ${result.releaseUrl}`;
+          return {
+            isError: result.reason === 'dirty_git_worktree',
+            content: [{ type: 'text', text: reasonMsg }],
+            structuredContent: result,
+          };
+        }
+        const lines = [
+          `Updated discord-rpc: ${result.previousVersion} -> ${result.installedVersion} (${result.installType}).`,
+          ...(result.preservedWindowsHook
+            ? ['Preserved Windows hooks.json fallback (.\\scripts\\hook-report.cmd).']
+            : []),
+          `Release: ${result.releaseUrl}`,
+          'Restart Antigravity to load the updated MCP server and hooks.',
+        ];
+        return formatToolResult(result, lines.join('\n'));
+      }
+
+      const result = await checkForUpdate({ pluginRoot: PLUGIN_ROOT });
+      const summary = result.updateAvailable
+        ? `Update available: ${result.currentVersion} -> ${result.latestVersion} (${result.latestTag})\nRelease: ${result.releaseUrl}\nRun discord_rpc_update with action="install" to update.`
+        : `Already up to date (v${result.currentVersion}).\nRelease: ${result.releaseUrl}`;
+      return formatToolResult(result, summary);
     }
     default:
       return {

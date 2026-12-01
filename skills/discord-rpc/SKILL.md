@@ -96,7 +96,15 @@ Whenever the user asks to customize or preview their Discord Rich Presence:
    - **Lint Warnings / Tips** (e.g., repeating app name when `statusDisplayType: 0`, strings >48 chars wrapping on mini-profiles, missing Client ID).
 3. Apply changes with `discord_rpc_configure` / `discord_rpc_apply_preset` / `discord_rpc_control` and verify the updated status.
 
-## 4. Troubleshooting
+## 4. Checking for & Installing Updates (`discord_rpc_update`)
+
+- To check GitHub Releases for a newer version without modifying files, call `discord_rpc_update` with `{ "action": "check" }`.
+- To download and install the latest release, call `discord_rpc_update` with `{ "action": "install" }`.
+  - User config and state in `${PLUGIN_DATA}` are never touched, and Windows `.\scripts\hook-report.cmd` overrides in `hooks.json` are preserved automatically.
+  - If the plugin was installed as a Git clone and has uncommitted local edits outside `hooks.json`, the updater refuses safely unless `force: true` is passed.
+  - Remind the user to **restart Antigravity** after installing an update so the updated MCP server and hooks reload.
+
+## 5. Troubleshooting
 
 - **Discord not detected**: Ensure the desktop Discord client (Stable, PTB, or Canary) is running on the same machine (web browser Discord does not expose `discord-ipc-*`). On Linux Snap/Flatpak Discord, this plugin automatically scans `snap.discord` and `app/com.discordapp.Discord` IPC socket paths.
 - **Invalid Client ID**: Must be a 17–20 digit numeric Application ID from `https://discord.com/developers/applications`, NOT a bot token or secret.

@@ -83,6 +83,7 @@ describe('MCP stdio server', () => {
     assert.ok(toolNames.includes('discord_rpc_manage_presets'));
     assert.ok(toolNames.includes('discord_rpc_set_override'));
     assert.ok(toolNames.includes('discord_rpc_control'));
+    assert.ok(toolNames.includes('discord_rpc_update'));
 
     const statusResp = await rpc(3, 'tools/call', {
       name: 'discord_rpc_get_status',

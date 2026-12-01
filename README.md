@@ -8,7 +8,7 @@
 
 Works out of the box with Discord Desktop, customize templates, presets, activity verbs, member-list display modes, clickable links, buttons, artwork URLs, party counters, focus timers, and privacy filters.
 
-[Installation](#installation) · [Quick Start](#quick-start) · [Features](#features) · [Customization](#customization) · [MCP Tools](#mcp-tools) · [Troubleshooting](#troubleshooting) · [Development](#development)
+[Installation](#installation) · [Quick Start](#quick-start) · [Features](#features) · [Customization](#customization) · [MCP Tools](#mcp-tools) · [Updating](#updating) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 </div>
 
@@ -137,7 +137,7 @@ Customize `templates.active` and `templates.idle` globally or override any of th
 
 ## MCP Tools
 
-The MCP server ([`mcp_config.json`](mcp_config.json) → [`scripts/mcp-server.mjs`](scripts/mcp-server.mjs)) exposes 7 tools:
+The MCP server ([`mcp_config.json`](mcp_config.json) → [`scripts/mcp-server.mjs`](scripts/mcp-server.mjs)) exposes 8 tools:
 
 | Tool | Purpose |
 | --- | --- |
@@ -148,6 +148,35 @@ The MCP server ([`mcp_config.json`](mcp_config.json) → [`scripts/mcp-server.mj
 | `discord_rpc_manage_presets` | Save or delete custom presets, or reset configuration to defaults (preserving `clientId`) |
 | `discord_rpc_set_override` | Pin a custom Rich Presence override with optional `durationMinutes` expiry, or clear an active override |
 | `discord_rpc_control` | Runtime actions: `pause`, `resume`, `clear`, `reconnect`, `sync`, `reset_timer`, `start_focus_timer` |
+| `discord_rpc_update` | Check GitHub Releases for a newer version (`check`) or install the latest release safely (`install`) |
+
+---
+
+## Updating
+
+### Option 1: Ask Your Agent Directly
+
+Paste either prompt into Antigravity:
+
+- *"Check if there's an update for Discord Rich Presence"*
+- *"Update my Discord Rich Presence plugin to the latest release"*
+
+Antigravity calls `discord_rpc_update`, preserves your configuration in `${PLUGIN_DATA}` and any Windows `hook-report.cmd` setting in [`hooks.json`](hooks.json), and reminds you to restart Antigravity if an update was installed.
+
+### Option 2: CLI
+
+```bash
+# Check for a newer GitHub Release
+npm run check-update
+
+# Download and install the latest release (or fast-forward a clean git install)
+npm run update
+
+# Or reinstall via Antigravity CLI
+agy plugin install https://github.com/joshua-cislini/agy-discord-rpc
+```
+
+**Restart Antigravity** after updating so the new MCP server and hooks reload.
 
 ---
 
