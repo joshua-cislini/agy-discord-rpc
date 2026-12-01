@@ -23,7 +23,7 @@ Make sure **Discord Desktop** (Stable, PTB, or Canary) is running locally—web 
 Paste this prompt directly into Antigravity:
 
 ```text
-Install the Antigravity Discord Rich Presence plugin from https://github.com/joshua-cislini/agy-discord-rpc and verify that it's connected.
+Install the Antigravity Discord Rich Presence plugin from https://github.com/joshua-cislini/agy-discord-rpc.
 ```
 
 ### Option 2: Antigravity CLI
@@ -51,7 +51,7 @@ git clone https://github.com/joshua-cislini/agy-discord-rpc.git ~/.gemini/config
 git clone https://github.com/joshua-cislini/agy-discord-rpc.git "$env:USERPROFILE\.gemini\config\plugins\discord-rpc"
 ```
 
-Antigravity auto-discovers the plugin immediately, no restart required.
+**Restart Antigravity** after installing so the plugin's MCP server and lifecycle hooks load cleanly.
 
 ---
 
