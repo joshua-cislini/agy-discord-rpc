@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "discord-rpc": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/mcp-server.mjs"
+      ],
+      "env": {
+        "DISCORD_RPC_PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

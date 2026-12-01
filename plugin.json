@@ -1,0 +1,15 @@
+{
+  "name": "discord-rpc",
+  "displayName": "Discord Rich Presence",
+  "version": "1.0.0",
+  "description": "Zero-config Discord Rich Presence for Google Antigravity over local IPC with customizable templates, 5 presets, activity types, status display modes, clickable links, buttons, party counters, focus timers, privacy filters, and a Best Practices linter.",
+  "logo": "assets/logo.svg",
+  "author": "Joshua Cislini",
+  "homepage": "https://github.com/joshua-cislini/agy-discord-rpc",
+  "repository": "https://github.com/joshua-cislini/agy-discord-rpc",
+  "suggestedPrompts": [
+    "Show my live Discord Rich Presence preview, status, and Best Practices audit",
+    "Customize my Discord Rich Presence templates, presets, buttons, and privacy mode",
+    "Start a 25-minute Focus Sprint timer on Discord Rich Presence"
+  ]
+}

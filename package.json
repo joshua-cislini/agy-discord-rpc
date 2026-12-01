@@ -1,0 +1,17 @@
+{
+  "name": "agy-discord-rpc",
+  "version": "1.0.0",
+  "description": "Zero-config, zero-dependency Discord Rich Presence plugin for Google Antigravity.",
+  "private": true,
+  "type": "module",
+  "author": "Joshua Cislini",
+  "license": "MIT",
+  "homepage": "https://github.com/joshua-cislini/agy-discord-rpc#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joshua-cislini/agy-discord-rpc.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
