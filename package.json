@@ -1,6 +1,6 @@
 {
   "name": "agy-discord-rpc",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-config, zero-dependency Discord Rich Presence plugin for Google Antigravity.",
   "private": true,
   "type": "module",

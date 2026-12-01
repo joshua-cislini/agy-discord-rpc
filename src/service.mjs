@@ -96,7 +96,10 @@ export class DiscordRpcService {
     if (this.started) return;
     this.started = true;
     fs.mkdirSync(this.dataDir, { recursive: true });
-    this.#acquireOrCheckLeader();
+    const becameLeaderOnStart = this.#acquireOrCheckLeader();
+    if (becameLeaderOnStart) {
+      this.#resetSessionState();
+    }
 
     this.ipc.setMinUpdateIntervalMs(this.config.advanced?.minUpdateIntervalMs || 15000);
 
@@ -462,5 +465,24 @@ export class DiscordRpcService {
       await this.ipc.disconnect();
     } catch {}
     this.#releaseLeader();
+  }
+
+  #resetSessionState(now = Date.now()) {
+    const state = readActivityState(this.dataDir, now);
+    state.sessionStartedAtMs = now;
+    state.workspaceStartedAtMs = now;
+    state.fileStartedAtMs = now;
+    state.turnStartedAtMs = now;
+    state.lastEventAtMs = now;
+    state.idleSinceMs = null;
+    if (state.phase === 'idle') {
+      state.phase = 'working';
+    }
+    state.filesTouched = [];
+    state.toolsCount = 0;
+    state.invocations = 0;
+    state.subagents = 0;
+    writeJsonAtomic(getStateFilePath(this.dataDir), state);
+    this.state = state;
   }
 }
