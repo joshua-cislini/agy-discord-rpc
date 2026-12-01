@@ -1,7 +1,7 @@
 {
   "name": "discord-rpc",
   "displayName": "Discord Rich Presence",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-config Discord Rich Presence for Google Antigravity over local IPC with customizable templates, 5 presets, activity types, status display modes, clickable links, buttons, party counters, focus timers, privacy filters, and a Best Practices linter.",
   "logo": "assets/logo.svg",
   "author": "Joshua Cislini",
